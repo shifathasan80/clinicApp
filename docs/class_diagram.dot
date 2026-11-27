@@ -1,0 +1,67 @@
+digraph ClinicUML {
+  rankdir=BT; fontname="Helvetica"; nodesep=0.35; ranksep=0.55;
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+
+  Facade [label="{ClinicFacade|+ addPatient()\l+ addDoctor()\l+ book()\l+ cancel()\l+ complete()\l+ generateBill()\l+ payBill()\l+ schedule()\l+ revenue()\l}", fillcolor="#E8F0FE"];
+
+  PS [label="{PatientService|+ add()\l+ find()\l+ list()\l}"];
+  DS [label="{DoctorService|+ add()\l+ find()\l+ list()\l}"];
+  AS [label="{AppointmentService|- observers\l|+ subscribe()\l+ book()\l+ cancel()\l+ complete()\l}", fillcolor="#FFF4D6"];
+  BS [label="{BillingService|+ generate()\l+ pay()\l}", fillcolor="#E6F4EA"];
+  RS [label="{ReportService|+ dailySchedule()\l+ totalRevenue()\l+ appointmentsPerDoctor()\l}"];
+
+  IRepo [label="{\<\<interface\>\>\nIRepository\<T\>|+ nextId()\l+ save()\l+ find()\l+ all()\l}"];
+  MemRepo [label="{InMemoryRepository\<T\>}"];
+  FileRepo [label="{FileRepository\<T\>|- path\l}"];
+
+  Patient [label="{Patient|id, name, age, phone}"];
+  Doctor [label="{Doctor|id, name, specialty, fee}"];
+  Appt [label="{Appointment|id, patientId, doctorId\ldate, time, status\l}"];
+  Bill [label="{Bill|id, appointmentId\lamount, discount, total, paid\l}"];
+
+  IObs [label="{\<\<interface\>\>\nIAppointmentObserver|+ onEvent()\l}", fillcolor="#FFF4D6"];
+  Console [label="{ConsoleNotifier}", fillcolor="#FFF4D6"];
+  FileLog [label="{FileLogNotifier}", fillcolor="#FFF4D6"];
+
+  IDisc [label="{\<\<interface\>\>\nIDiscountStrategy|+ discountFor()\l+ name()\l}", fillcolor="#E6F4EA"];
+  NoD [label="{NoDiscount}", fillcolor="#E6F4EA"];
+  Sen [label="{SeniorDiscount}", fillcolor="#E6F4EA"];
+  Chi [label="{ChildDiscount}", fillcolor="#E6F4EA"];
+  DFac [label="{DiscountStrategyFactory|+ forAge()\l}", fillcolor="#E6F4EA"];
+
+  IPay [label="{\<\<interface\>\>\nIPaymentGateway|+ charge()\l+ name()\l}", fillcolor="#FCE8E6"];
+  Cash [label="{CashGateway}", fillcolor="#FCE8E6"];
+  Adapter [label="{CardGatewayAdapter}", fillcolor="#FCE8E6"];
+  Ext [label="{ExternalCardProcessor|+ chargeCents()\l}", fillcolor="#FCE8E6"];
+  PFac [label="{PaymentGatewayFactory|+ create()\l}", fillcolor="#FCE8E6"];
+
+  MemRepo -> IRepo [arrowhead=empty, style=dashed];
+  FileRepo -> MemRepo [arrowhead=empty];
+  Console -> IObs [arrowhead=empty, style=dashed];
+  FileLog -> IObs [arrowhead=empty, style=dashed];
+  NoD -> IDisc [arrowhead=empty, style=dashed];
+  Sen -> IDisc [arrowhead=empty, style=dashed];
+  Chi -> IDisc [arrowhead=empty, style=dashed];
+  Cash -> IPay [arrowhead=empty, style=dashed];
+  Adapter -> IPay [arrowhead=empty, style=dashed];
+  Adapter -> Ext [arrowhead=odiamond, label="wraps"];
+
+  Facade -> PS [arrowhead=diamond];
+  Facade -> DS [arrowhead=diamond];
+  Facade -> AS [arrowhead=diamond];
+  Facade -> BS [arrowhead=diamond];
+  Facade -> RS [arrowhead=diamond];
+  Facade -> PFac [arrowhead=vee, style=dashed, label="uses"];
+
+  AS -> IObs [arrowhead=odiamond, label="notifies *"];
+  BS -> IPay [arrowhead=vee, label="charges via"];
+  BS -> DFac [arrowhead=vee, style=dashed, label="uses"];
+  DFac -> IDisc [arrowhead=vee, style=dashed, label="creates"];
+  PFac -> IPay [arrowhead=vee, style=dashed, label="creates"];
+
+  PS -> IRepo [arrowhead=vee]; DS -> IRepo [arrowhead=vee];
+  AS -> IRepo [arrowhead=vee]; BS -> IRepo [arrowhead=vee]; RS -> IRepo [arrowhead=vee];
+  IRepo -> Patient [arrowhead=vee, style=dotted, label="T"];
+  IRepo -> Appt [arrowhead=vee, style=dotted];
+}

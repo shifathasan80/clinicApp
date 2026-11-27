@@ -1,0 +1,10 @@
+Checks: >
+  bugprone-*,
+  performance-*,
+  modernize-use-override,
+  modernize-use-nullptr,
+  readability-braces-around-statements,
+  readability-container-size-empty,
+  -bugprone-easily-swappable-parameters
+HeaderFilterRegex: 'include/clinic/.*'
+WarningsAsErrors: '*'

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ clang-tidy gcovr
+
+      # New tool (self-directed learning): clang-tidy runs during the build and
+      # fails the job on any finding (see .clang-tidy, WarningsAsErrors).
+      - name: Configure (coverage + clang-tidy)
+        run: cmake -S . -B build -DENABLE_COVERAGE=ON -DENABLE_CLANG_TIDY=ON
+
+      - name: Build
+        run: cmake --build build -j2
+
+      - name: Unit tests (GoogleTest + GoogleMock)
+        run: ctest --test-dir build --output-on-failure
+
+      - name: End-to-end console test
+        run: ./scripts/e2e_cli.sh build/clinic_app
+
+      - name: Coverage summary (fails below 90% line coverage)
+        run: gcovr -r . --filter 'src/' --filter 'include/' --exclude 'src/main.cpp' --txt-summary --fail-under-line 90
