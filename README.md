@@ -80,3 +80,4 @@ ctest --test-dir build --output-on-failure
 ## Git/GitHub evidence
 
 Screenshot placeholders and instructions are available in [`docs/GIT_EVIDENCE_TEMPLATE.md`](docs/GIT_EVIDENCE_TEMPLATE.md).
+# clinicApp
