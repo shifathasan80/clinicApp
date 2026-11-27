@@ -77,6 +77,8 @@ cmake --build build
 
 ctest --test-dir build --output-on-failure
 
+so this is...
+
 ## Git/GitHub evidence
 
 Screenshot placeholders and instructions are available in [`docs/GIT_EVIDENCE_TEMPLATE.md`](docs/GIT_EVIDENCE_TEMPLATE.md).
